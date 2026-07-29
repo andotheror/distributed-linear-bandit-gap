@@ -1,0 +1,596 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\DeltaK}{\Delta_K}
+
+\begin{document}
+
+\twocolumn[
+\aistatstitle{Supplement: Pooled Exploration Closes the Distributed Linear-Bandit Gap}
+
+\aistatsauthor{}
+
+\aistatsaddress{}
+]
+
+\section{A Conditional Exponential-Potential Lemma}
+\label{app:potential}
+
+We give complete details for the pooled log-moment argument. The following
+version of conditional Bernstein follows by applying the usual scalar proof
+inside each regular conditional law.
+
+\begin{lemma}[Conditional Bernstein moment bound]
+\label{lem:bernstein}
+Let $Y_1,\ldots,Y_m$ be conditionally independent given $\cF$, with
+$\E[Y_j\mid\cF]=0$ and $|Y_j|\le R$ almost surely. Write
+$V=\sum_j\E[Y_j^2\mid\cF]$. If $|\lambda|R<3$, then
+\begin{equation}
+ \E\!\left[\exp\!\left(\lambda\sum_jY_j\right)\middle|\cF\right]
+ \le\exp\!\left(
+ \frac{\lambda^2V}{2(1-|\lambda|R/3)}
+ \right).
+ \label{eq:bernstein}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For any centered $Y$ with $|Y|\le R$, expansion of the exponential and
+$|Y|^k\le R^{k-2}Y^2$ for $k\ge2$ give
+\[
+ \E[e^{\lambda Y}\mid\cF]
+ \le1+\frac{\lambda^2\E[Y^2\mid\cF]}{2(1-|\lambda|R/3)}.
+\]
+Here we used $k!\ge2\,3^{k-2}$ for $k\ge2$. Apply $1+x\le e^x$ and multiply
+the conditional moment bounds using conditional independence.
+\end{proof}
+
+We next record the two elementary scalar estimates used below.
+
+\begin{lemma}[Small exponential mixture]
+\label{lem:scalar}
+If $|x_k|\le1/4$ and $q\in\DeltaK$, then
+\begin{equation}
+ \log\sum_{k=1}^Kq(k)e^{x_k}
+ \le\sum_{k=1}^Kq(k)(x_k+x_k^2).
+ \label{eq:scalar}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The inequality $e^x\le1+x+x^2$ holds on $[-1/4,1/4]$. Therefore
+\[
+ \sum_kq(k)e^{x_k}
+ \le1+\sum_kq(k)(x_k+x_k^2).
+\]
+The right side is positive. Apply $\log(1+u)\le u$.
+\end{proof}
+
+We now prove the main pooled estimate with explicit constants. Let
+$\Omega=\{a_1,\ldots,a_K\}$ span $\R^r$. Let
+$S=\{b_1,\ldots,b_s\}$ satisfy
+\begin{equation}
+ a_k=S\lambda^{(k)},
+ \qquad \|\lambda^{(k)}\|_2\le1,
+ \qquad s\le3r,
+ \label{eq:spanner}
+\end{equation}
+where $S$ also denotes the matrix with columns $b_j$. Set
+$\Sigma_S=SS^\top$.
+
+Fix a sigma-field $\cF$. For each agent $i\in[N]$, let
+$p_i\in\DeltaK$ be $\cF$-measurable and define
+\[
+ M_i=\sum_{k=1}^Kp_i(k)a_ka_k^\top.
+\]
+For times $t\in[b]$, conditionally independent actions
+$A_t(i)\sim p_i$ produce losses
+$\ell_t(i,A_t(i))=\langle a_{A_t(i)},\theta_t(i)\rangle$, where
+$|\langle a_k,\theta_t(i)\rangle|\le1$. Define
+\begin{align}
+ X_{i,t,k}
+ &=\langle a_k,M_i^{-1}a_{A_t(i)}\rangle
+   \ell_t(i,A_t(i)),\label{eq:app-X}\\
+ Z_k&=\frac1N\sum_{i=1}^N\sum_{t=1}^bX_{i,t,k},
+ &L_k&=\E[Z_k\mid\cF].\label{eq:app-Z}
+\end{align}
+
+\begin{lemma}[Pooled log-moment bound]
+\label{lem:app-mgf}
+Suppose a ghost policy $q\in\DeltaK$ is $\cF$-measurable and satisfies
+\begin{equation}
+ q(k)\le C_0p_i(k)
+ \quad\text{for all }i,k.
+ \label{eq:domination}
+\end{equation}
+Suppose also
+\begin{align}
+ M_i&\succeq\frac\beta s\Sigma_S,
+ &0<\beta&\le1,\notag\\
+ \eta b&\le\frac18,
+ &\beta&\ge\frac{32\eta s}{N}.
+ \label{eq:app-conditions}
+\end{align}
+Then
+\begin{multline}
+ \E\!\left[\log\sum_{k=1}^Kq(k)e^{-\eta Z_k}\middle|\cF\right]
+ \le-\eta\langle q,L\rangle\\
+ +3\eta^2\left(b^2+C_0br/N\right).
+ \label{eq:app-mgf}
+\end{multline}
+\end{lemma}
+
+\begin{proof}
+The estimator is conditionally unbiased because
+\begin{align*}
+ \E[X_{i,t,k}\mid\cF]
+ &=\sum_{j=1}^Kp_i(j)
+   \langle a_k,M_i^{-1}a_j\rangle
+   \langle a_j,\theta_t(i)\rangle\\
+ &=\langle a_k,\theta_t(i)\rangle.
+\end{align*}
+Thus $|L_k|\le b$.
+
+Equation \eqref{eq:spanner} gives
+\begin{align}
+ a_k^T\Sigma_S^{-1}a_k
+ &=\lambda^{(k)T}S^T(SS^T)^{-1}S\lambda^{(k)}\notag\\
+ &\le\|\lambda^{(k)}\|_2^2\le1.\label{eq:spanner-leverage}
+\end{align}
+Together with \eqref{eq:app-conditions}, this implies
+\begin{equation}
+ a_k^TM_i^{-1}a_k\le s/\beta.
+ \label{eq:app-leverage}
+\end{equation}
+Cauchy--Schwarz in the $M_i^{-1}$ norm and bounded losses now give
+$|X_{i,t,k}|\le s/\beta$. Since the conditional mean has magnitude at most
+one,
+\begin{equation}
+ \left|\frac{X_{i,t,k}-\E[X_{i,t,k}\mid\cF]}{N}\right|
+ \le\frac{s/\beta+1}{N}
+ \le\frac{2s}{\beta N}
+ \le\frac1{16\eta}.
+ \label{eq:app-range}
+\end{equation}
+
+Let $v_k=\Var(Z_k\mid\cF)$. Conditional independence and the usual
+linear-bandit second-moment calculation yield
+\begin{align}
+ v_k
+ &\le\frac1{N^2}\sum_{i,t}\E[X_{i,t,k}^2\mid\cF]\notag\\
+ &\le\frac1{N^2}\sum_{i,t}a_k^TM_i^{-1}a_k.
+ \label{eq:app-vk}
+\end{align}
+Indeed,
+\begin{align*}
+ \E[X_{i,t,k}^2\mid\cF]
+ &\le\sum_jp_i(j)\langle a_k,M_i^{-1}a_j\rangle^2\\
+ &=a_k^TM_i^{-1}a_k.
+\end{align*}
+Equations \eqref{eq:app-leverage} and \eqref{eq:app-vk} give
+\begin{equation}
+ v_k\le\frac{bs}{\beta N}\le\frac{b}{32\eta}.
+ \label{eq:point-v}
+\end{equation}
+For the weighted variance, define
+$M_q=\sum_kq(k)a_ka_k^T$. The domination condition gives
+$M_q\preceq C_0M_i$. Therefore
+\begin{align}
+ \sum_kq(k)v_k
+ &\le\frac1{N^2}\sum_{i,t}
+   \sum_kq(k)a_k^TM_i^{-1}a_k\notag\\
+ &=\frac1{N^2}\sum_{i,t}\tr(M_i^{-1}M_q)
+ \le\frac{C_0br}{N}.
+ \label{eq:app-weighted-v}
+\end{align}
+
+Apply Lemma~\ref{lem:bernstein} to the centered summands in $Z_k$. By
+\eqref{eq:app-range}, its denominator is at least
+$2(1-1/48)>1$, so
+\begin{equation}
+ \E[e^{-\eta Z_k}\mid\cF]
+ \le\exp(-\eta L_k+\eta^2v_k).
+ \label{eq:coordinate-mgf}
+\end{equation}
+The logarithm is concave. Conditional Jensen and
+\eqref{eq:coordinate-mgf} imply
+\begin{align}
+ &\E\!\left[\log\sum_kq(k)e^{-\eta Z_k}\middle|\cF\right]
+ \le\log\sum_kq(k)e^{x_k},\notag\\
+ &\hspace{35mm}x_k=-\eta L_k+\eta^2v_k.
+ \label{eq:jensen}
+\end{align}
+We have $|\eta L_k|\le1/8$ and, by \eqref{eq:point-v},
+$\eta^2v_k\le\eta b/32\le1/256$. Thus $|x_k|<1/4$.
+Lemma~\ref{lem:scalar} gives
+\begin{align*}
+ \log\sum_kq(k)e^{x_k}
+ &\le-\eta\langle q,L\rangle+\eta^2\sum_kq(k)v_k\\
+ &\quad+\sum_kq(k)x_k^2.
+\end{align*}
+Finally,
+\begin{align*}
+ x_k^2
+ &\le2\eta^2L_k^2+2\eta^4v_k^2\\
+ &\le2\eta^2b^2+\frac{1}{128}\eta^2v_k.
+\end{align*}
+Use \eqref{eq:app-weighted-v} and enlarge constants to obtain
+\eqref{eq:app-mgf}.
+\end{proof}
+
+\begin{theorem}[Pooled EXP2]
+\label{thm:app-pooled}
+For meta-rounds $j\in[m]$, let $Z_j$ be generated as above conditional on the
+pre-round filtration $\cF_j$. Let
+\begin{equation}
+ q_j(k)=\frac{\exp(-\eta\sum_{h<j}Z_h(k))}
+ {\sum_{u=1}^K\exp(-\eta\sum_{h<j}Z_h(u))}.
+ \label{eq:ghost-policy}
+\end{equation}
+If Lemma~\ref{lem:app-mgf}'s conditions hold at every round, then for all
+$k\in[K]$,
+\begin{equation}
+ \E\sum_{j=1}^m\langle q_j-e_k,Z_j\rangle
+ \le\frac{\log K}{\eta}
+ +3\eta m(b^2+C_0br/N).
+ \label{eq:app-pooled}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $w_1(k)=1$ and
+$w_{j+1}(k)=w_j(k)e^{-\eta Z_j(k)}$. Then
+\begin{align*}
+ \log\frac{\sum_kw_{m+1}(k)}{\sum_kw_1(k)}
+ &=\sum_{j=1}^m\log\sum_kq_j(k)e^{-\eta Z_j(k)}.
+\end{align*}
+For any fixed action $k$, the left side is at least
+$-\eta\sum_jZ_j(k)-\log K$. Take expectations and apply
+Lemma~\ref{lem:app-mgf} conditionally at each round. Since $q_j$ is
+$\cF_j$-measurable,
+$\E\langle q_j,Z_j\rangle=\E\langle q_j,L_j\rangle$. Rearrangement gives
+\eqref{eq:app-pooled}.
+\end{proof}
+
+\begin{corollary}[Weighted pooling]
+\label{cor:app-weighted}
+Let $w\in\Delta_N$ and define
+\begin{equation}
+ Z_k=\sum_{i=1}^Nw_i\sum_{t=1}^bX_{i,t,k}.
+ \label{eq:weighted-Z}
+\end{equation}
+If the assumptions of Theorem~\ref{thm:app-pooled} hold with
+\begin{equation}
+ \beta\ge32\eta s\|w\|_\infty,
+ \label{eq:app-weighted-beta}
+\end{equation}
+then
+\begin{equation}
+ \E\sum_{j=1}^m\langle q_j-e_k,Z_j\rangle
+ \le\frac{\log K}{\eta}
+ +3\eta m\left(b^2+C_0br\|w\|_2^2\right).
+ \label{eq:app-weighted-rate}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Each centered summand in \eqref{eq:weighted-Z} has magnitude at most
+$2s\|w\|_\infty/\beta\le1/(16\eta)$. Its conditional variance satisfies
+\[
+ v_k\le\sum_iw_i^2\sum_{t=1}^b a_k^TM_i^{-1}a_k.
+\]
+Therefore
+\[
+ \sum_kq(k)v_k
+ \le C_0br\sum_iw_i^2=C_0br\|w\|_2^2.
+\]
+Also $\sum_iw_i^2\le\|w\|_\infty$, so
+$v_k\le bs\|w\|_\infty/\beta\le b/(32\eta)$. The proof of
+Lemma~\ref{lem:app-mgf} and the potential telescoping are otherwise
+unchanged.
+\end{proof}
+
+\section{Deterministic Message Control}
+\label{app:messages}
+
+The next argument makes precise why reducing spanner exploration does not
+weaken gossip. Let
+$\Sigma=\sum_{k=1}^Ka_ka_k^T$ on the action span.
+
+\begin{lemma}[Uniform-floor leverage]
+\label{lem:app-floor}
+If $p(k)\ge\alpha/K$ for every action and
+$M=\sum_kp(k)a_ka_k^T$, then
+\begin{equation}
+ a_k^TM^{-1}a_k\le K/\alpha
+ \quad\text{for every }k.
+ \label{eq:app-floor}
+\end{equation}
+For any sampled action $A$ and any loss $|\ell(A)|\le1$,
+\begin{equation}
+ |\langle a_k,M^{-1}a_A\ell(A)\rangle|
+ \le K/\alpha.
+ \label{eq:app-message}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We have $M\succeq(\alpha/K)\Sigma$. Since
+$a_ka_k^T\preceq\Sigma$, conjugation by $\Sigma^{-1/2}$ gives
+$a_k^T\Sigma^{-1}a_k\le1$. Hence
+\[
+ a_k^TM^{-1}a_k
+ \le(K/\alpha)a_k^T\Sigma^{-1}a_k\le K/\alpha.
+\]
+Cauchy--Schwarz in the $M^{-1}$ norm gives
+\[
+ |a_k^TM^{-1}a_A|
+ \le\sqrt{a_k^TM^{-1}a_k}
+      \sqrt{a_A^TM^{-1}a_A}\le K/\alpha.
+\]
+Multiply by $|\ell(A)|$.
+\end{proof}
+
+We use the accelerated averaging guarantee in
+\citet[Proposition 1]{ye2023multiconsensus}, in the normalization of
+\citet[Lemma 1]{qiu2026near}. If every agent initializes gossip with an
+$s$-vector $x_i$, their choice of $B$ and momentum gives
+\begin{equation}
+ \max_i\|x_i^B-\bar x\|_2
+ \le\frac{\|X^0-\bar X\|_F}{T^6K^6\sqrt N}
+ \le\frac{2(\sum_i\|x_i\|_2^2)^{1/2}}
+ {T^6K^6\sqrt N}.
+ \label{eq:gossip-general}
+\end{equation}
+
+\begin{lemma}[Spanner consensus]
+\label{lem:consensus}
+Use $\alpha=1/T$ in the sampling mixture. For a block of at most $B$ rounds,
+let $\bar Z_\tau^S$ be the exact global average of the accumulated spanner
+estimates and let $Z_\tau^B(i)$ be agent $i$'s accelerated-gossip output. Then
+\begin{equation}
+ \max_i\|Z_\tau^B(i)-\bar Z_\tau^S\|_2
+ \le\delta_S:=\frac{2B\sqrt s}{T^5K^5}.
+ \label{eq:app-consensus}
+\end{equation}
+If $\bar Z_\tau\in\R^K$ and $\widetilde Z_\tau(i)\in\R^K$ are reconstructed
+using \eqref{eq:spanner}, then
+\begin{equation}
+ \|\widetilde Z_\tau(i)-\bar Z_\tau\|_2
+ \le\sqrt K\,\delta_S.
+ \label{eq:reconstruction-error}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:app-floor} with $\alpha=1/T$ bounds each reconstructed action
+estimate, hence each spanner coordinate, by $KT$. The initial spanner vector
+of a block has norm at most $B\sqrt sKT$. Substitute this bound for every
+agent into \eqref{eq:gossip-general} to obtain \eqref{eq:app-consensus}.
+
+For each action $k$, equation \eqref{eq:spanner} and Cauchy--Schwarz give
+\[
+ |\widetilde Z_\tau(i,k)-\bar Z_\tau(k)|
+ \le\|\lambda^{(k)}\|_2
+ \|Z_\tau^B(i)-\bar Z_\tau^S\|_2\le\delta_S.
+\]
+Summing the squared coordinate bounds proves
+\eqref{eq:reconstruction-error}.
+\end{proof}
+
+\section{Local and Ghost Policies}
+\label{app:coupling}
+
+The one-block delay is handled by alternating two FTRL instances. We analyze
+either parity subsequence. Let $\pi(1)<\cdots<\pi(m)$ be its block indices,
+where $m\le T/B$. The ghost policy is
+\begin{equation}
+ q_j=\arg\min_{q\in\DeltaK}
+ \left\langle q,\sum_{h<j}\bar Z_{\pi(h)}\right\rangle
+ +\frac1\eta\sum_kq(k)\log q(k).
+ \label{eq:ghost-ftrl}
+\end{equation}
+Agent $i$ uses the same update with reconstructed gossip outputs
+$\widetilde Z_{\pi(h)}(i)$, producing $q_j(i)$.
+
+\begin{lemma}[Policy coupling and domination]
+\label{lem:policy-coupling}
+Suppose $\eta\le1$, $T\ge3$, $K\ge2$, $s\le K$, and
+$\alpha+\beta\le3/4$. Then
+\begin{align}
+ \|q_j-q_j(i)\|_2
+ &\le\eta m\sqrt K\,\delta_S
+ \le\frac1{KT},\label{eq:app-policy}\\
+ \frac{q_j(k)}{p_j(i,k)}&\le4
+ \quad\text{for every }i,j,k.\label{eq:app-ratio}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Negative entropy is $1$-strongly convex in Euclidean norm on the simplex.
+The standard sensitivity bound for a strongly convex argmin map and
+Lemma~\ref{lem:consensus} give
+\begin{align*}
+ \|q_j-q_j(i)\|_2
+ &\le\eta\left\|\sum_{h<j}
+ (\bar Z_{\pi(h)}-\widetilde Z_{\pi(h)}(i))\right\|_2\\
+ &\le\eta m\sqrt K\,\delta_S
+ \le\frac{2\eta\sqrt{sK}}{T^4K^5}.
+\end{align*}
+The last expression is at most $1/(KT)$ under the stated elementary
+parameter bounds.
+
+In particular, $q_j(k)\le q_j(i,k)+1/(KT)$. Since
+$p_j(i,k)\ge(1-\alpha-\beta)q_j(i,k)+\alpha/K$ and
+$\alpha/K=1/(KT)$,
+\[
+ \frac{q_j(k)}{p_j(i,k)}
+ \le\frac{q_j(i,k)+\alpha/K}
+ {(1-\alpha-\beta)q_j(i,k)+\alpha/K}
+ \le4.
+\]
+\end{proof}
+
+The same calculation makes direct comparison with the ghost policy
+negligible.
+
+\begin{lemma}[Coupling regret]
+\label{lem:coupling-regret}
+For either parity subsequence,
+\begin{equation}
+ \left|\E\sum_{j=1}^m
+ \langle q_j(i)-q_j,\bar Z_{\pi(j)}\rangle\right|\le1.
+ \label{eq:coupling-regret}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:app-floor} bounds every coordinate of each exact block
+estimate by $BKT$. Therefore
+$\|\bar Z_{\pi(j)}\|_2\le BK^{3/2}T$. Using the pre-simplified bound in the
+proof of Lemma~\ref{lem:policy-coupling}, the left side of
+\eqref{eq:coupling-regret} is at most
+\[
+ \frac{T}{B}\cdot
+ \frac{2\eta\sqrt{sK}}{T^4K^5}\cdot BK^{3/2}T
+ =\frac{2\eta\sqrt s}{T^2K^3}\le1.
+\]
+\end{proof}
+
+\section{Proof of the Distributed Regret Bound}
+\label{app:main}
+
+We now assemble the pieces. If $B$ does not divide $T$, append at most $B-1$
+zero-loss rounds. This changes neither regret nor any estimate. Let
+\begin{align}
+ D&=TB+rT/N,\notag\\
+ \eta&=c\min\left\{
+ \sqrt{\frac{\log K}{D}},\frac1B,\frac Nr
+ \right\},
+ &\beta&=32\eta s/N,
+ \label{eq:app-parameters}
+\end{align}
+where $c>0$ is small enough that
+$\eta B\le1/8$, $\eta\le1$, $\beta\le1/4$, and
+$\alpha+\beta\le3/4$.
+
+\begin{theorem}[Distributed regret]
+\label{thm:app-main}
+For every agent $i$ and every comparator action $k$,
+\begin{multline}
+ \E\sum_{t=1}^T
+ \langle p_t(i)-e_k,\bar\ell_t\rangle\\
+ \le C\left[
+ \sqrt{D\log K}+(B+r/N)\log K+1
+ \right]
+ \label{eq:app-main-rate}
+\end{multline}
+for a numerical constant $C$.
+\end{theorem}
+
+\begin{proof}
+For a block $\tau$, define the true cumulative global loss
+\[
+ L_\tau(k)=\sum_{t\in\mathcal T_\tau}\bar\ell_t(k)
+ =\frac1N\sum_{i'=1}^N\sum_{t\in\mathcal T_\tau}
+ \ell_t(i',k).
+\]
+Let $\bar Z_\tau(k)$ be the corresponding exact global average of the
+reconstructed unbiased estimates. Conditional on all pre-block randomness,
+\begin{equation}
+ \E[\bar Z_\tau(k)\mid\cF_\tau]=L_\tau(k).
+ \label{eq:block-unbiased}
+\end{equation}
+
+Fix a parity subsequence. Lemma~\ref{lem:policy-coupling} verifies
+\eqref{eq:domination} with $C_0=4$. Spanner exploration in the sampling
+mixture gives $M_\tau(i)\succeq(\beta/s)\Sigma_S$. Therefore
+Theorem~\ref{thm:app-pooled}, with $b=B$, yields
+\begin{equation}
+ \E\sum_{j=1}^m
+ \langle q_j-e_k,\bar Z_{\pi(j)}\rangle
+ \le\frac{\log K}{\eta}
+ +3\eta m(B^2+4Br/N).
+ \label{eq:parity-ghost}
+\end{equation}
+By \eqref{eq:block-unbiased}, the same expected expression is obtained by
+replacing $\bar Z_{\pi(j)}$ with $L_{\pi(j)}$. Lemma
+\ref{lem:coupling-regret} transfers \eqref{eq:parity-ghost} from $q_j$ to the
+local policy $q_j(i)$ at additive cost one.
+
+Sum over the two parity subsequences. Their block counts sum to $T/B$, so
+\begin{equation}
+ \E\sum_\tau\langle q_\tau(i)-e_k,L_\tau\rangle
+ \le\frac{2\log K}{\eta}
+ +C_1\eta(TB+rT/N)+2.
+ \label{eq:base-regret}
+\end{equation}
+
+It remains to account for the sampling mixtures. From
+$p_\tau(i)=(1-\alpha-\beta)q_\tau(i)+\alpha u_K+\beta u_S$,
+\begin{align*}
+ \langle p_\tau(i)-e_k,L_\tau\rangle
+ &=(1-\alpha-\beta)
+   \langle q_\tau(i)-e_k,L_\tau\rangle\\
+ &\quad+\alpha\langle u_K-e_k,L_\tau\rangle
+ +\beta\langle u_S-e_k,L_\tau\rangle.
+\end{align*}
+Every coordinate of $L_\tau$ lies in $[-B,B]$. The last two terms therefore
+sum over blocks to at most
+\begin{equation}
+ 2\alpha T+2\beta T
+ \le2+64\eta sT/N
+ \le2+192\eta rT/N.
+ \label{eq:exploration-cost}
+\end{equation}
+Combining \eqref{eq:base-regret} and \eqref{eq:exploration-cost} gives
+\begin{equation}
+ \operatorname{Reg}_T(i)
+ \le\frac{2\log K}{\eta}+C_2\eta D+C_3.
+ \label{eq:preoptimized}
+\end{equation}
+
+If the square-root term in \eqref{eq:app-parameters} is the minimum, then
+\eqref{eq:preoptimized} is $O(\sqrt{D\log K}+1)$. If $1/B$ is the minimum,
+then $D=O(B^2\log K)$ and both nonconstant terms are $O(B\log K)$. If $N/r$
+is the minimum, then $D=O(r^2\log K/N^2)$ and both terms are
+$O((r/N)\log K)$. Enlarging the numerical constant proves
+\eqref{eq:app-main-rate}.
+\end{proof}
+
+Finally, the block length of \citet{qiu2026near} satisfies
+$B=O(\rho^{-1/2}\log(KNT))$. Substitution in
+\eqref{eq:app-main-rate} gives
+\[
+ \widetilde O\!\left(
+ \sqrt{(\rho^{-1/2}+r/N)T\log K}
+ \right)
+\]
+up to the displayed lower-order term. Their Theorem 9 gives the matching
+lower bound for the same finite-action, heterogeneous-loss, gossip-only model.
+
+\bibliography{references}
+
+\end{document}

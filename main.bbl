@@ -1,0 +1,77 @@
+\begin{thebibliography}{}
+
+\bibitem[Bhaskara et~al., 2023]{bhaskara2023tight}
+Bhaskara, A., Mahabadi, S., and Vakilian, A. (2023).
+\newblock Tight bounds for volumetric spanners and applications.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~36, pages 916--930.
+
+\bibitem[Bubeck et~al., 2012]{bubeck2012minimax}
+Bubeck, S., Cesa-Bianchi, N., and Kakade, S.~M. (2012).
+\newblock Towards minimax policies for online linear optimization with bandit
+  feedback.
+\newblock In {\em Proceedings of the Twenty-Fifth Conference on Learning
+  Theory}, volume~23 of {\em Proceedings of Machine Learning Research}, pages
+  41.1--41.14. PMLR.
+
+\bibitem[Cesa-Bianchi et~al., 2019]{cesabianchi2019delay}
+Cesa-Bianchi, N., Gentile, C., Mansour, Y., and Minora, A. (2019).
+\newblock Delay and cooperation in nonstochastic bandits.
+\newblock {\em Journal of Machine Learning Research}, 20(17):1--38.
+
+\bibitem[Hazan and Karnin, 2016]{hazan2016volumetric}
+Hazan, E. and Karnin, Z. (2016).
+\newblock Volumetric spanners: An efficient exploration basis for learning.
+\newblock {\em Journal of Machine Learning Research}, 17(119):1--34.
+
+\bibitem[Ito et~al., 2020]{ito2020delay}
+Ito, S., Hatano, D., Sumita, H., Takemura, K., Fukunaga, T., Kakimura, N., and
+  Kawarabayashi, K.-i. (2020).
+\newblock Delay and cooperation in nonstochastic linear bandits.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, pages 4872--4883.
+
+\bibitem[Joulani et~al., 2013]{joulani2013online}
+Joulani, P., Gyorgy, A., and Szepesv{\'a}ri, C. (2013).
+\newblock Online learning under delayed feedback.
+\newblock In {\em Proceedings of the Thirtieth International Conference on
+  Machine Learning}, volume~28 of {\em Proceedings of Machine Learning
+  Research}, pages 1453--1461. PMLR.
+
+\bibitem[Liu and Morse, 2011]{liu2011accelerated}
+Liu, J. and Morse, A.~S. (2011).
+\newblock Accelerated linear iterations for distributed averaging.
+\newblock {\em Annual Reviews in Control}, 35(2):160--165.
+
+\bibitem[Qiu et~al., 2026]{qiu2026near}
+Qiu, H., Zhang, M., and Cesa-Bianchi, N. (2026).
+\newblock Near-optimal regret for distributed adversarial bandits: A black-box
+  approach.
+\newblock In {\em Proceedings of the Thirty-Ninth Conference on Learning
+  Theory}, volume 336 of {\em Proceedings of Machine Learning Research}, pages
+  5465--5517. PMLR.
+
+\bibitem[van~der Hoeven et~al., 2023]{vanderhoeven2023unified}
+van~der Hoeven, D., Zierahn, L., Lancewicki, T., Rosenberg, A., and
+  Cesa-Bianchi, N. (2023).
+\newblock A unified analysis of nonstochastic delayed feedback for
+  combinatorial semi-bandits, linear bandits, and {MDP}s.
+\newblock In {\em Proceedings of the Thirty-Sixth Conference on Learning
+  Theory}, volume 195 of {\em Proceedings of Machine Learning Research}, pages
+  1285--1321. PMLR.
+
+\bibitem[Wan et~al., 2024]{wan2024nearly}
+Wan, Y., Wei, T., Song, M., and Zhang, L. (2024).
+\newblock Nearly optimal regret for decentralized online convex optimization.
+\newblock In {\em Proceedings of the Thirty-Seventh Conference on Learning
+  Theory}, volume 247 of {\em Proceedings of Machine Learning Research}, pages
+  4862--4888. PMLR.
+
+\bibitem[Yi and Vojnovi{\'c}, 2023]{yi2023doubly}
+Yi, J. and Vojnovi{\'c}, M. (2023).
+\newblock Doubly adversarial federated bandits.
+\newblock In {\em Proceedings of the Fortieth International Conference on
+  Machine Learning}, volume 202 of {\em Proceedings of Machine Learning
+  Research}, pages 39951--39967. PMLR.
+
+\end{thebibliography}

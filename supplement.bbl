@@ -1,0 +1,16 @@
+\begin{thebibliography}{}
+
+\bibitem[Qiu et~al., 2026]{qiu2026near}
+Qiu, H., Zhang, M., and Cesa-Bianchi, N. (2026).
+\newblock Near-optimal regret for distributed adversarial bandits: A black-box
+  approach.
+\newblock In {\em Proceedings of the Thirty-Ninth Conference on Learning
+  Theory}, volume 336 of {\em Proceedings of Machine Learning Research}, pages
+  5465--5517. PMLR.
+
+\bibitem[Ye et~al., 2023]{ye2023multiconsensus}
+Ye, H., Luo, L., Zhou, Z., and Zhang, T. (2023).
+\newblock Multi-consensus decentralized accelerated gradient descent.
+\newblock {\em Journal of Machine Learning Research}, 24(306):1--50.
+
+\end{thebibliography}
