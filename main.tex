@@ -28,6 +28,7 @@
 \newcommand{\DeltaK}{\Delta_K}
 
 \begin{document}
+\runningauthor{}
 
 \twocolumn[
 \aistatstitle{Pooled Exploration Closes the Distributed Linear-Bandit Gap}
@@ -662,122 +663,5 @@ while exponential stability involves their maximum. High-probability and
 adaptive first-order versions are also open.
 
 \bibliography{references}
-
-\section*{Checklist}
-\begin{enumerate}
-\item For all models and algorithms presented, check if you include:
-\begin{enumerate}
-\item A clear description of the mathematical setting, assumptions,
-algorithm, and/or model. [Yes/No/Not Applicable]
-
-\textbf{Yes.} Section 2 defines the heterogeneous distributed linear-bandit
-model, network protocol, estimator, spanner, and block algorithm.
-
-\item An analysis of the properties and complexity (time, space, sample size)
-of any algorithm. [Yes/No/Not Applicable]
-
-\textbf{Yes.} Theorem 5 gives per-agent regret and communication complexity.
-The computational-cost paragraph states the local finite-action cost and
-spanner preprocessing cost.
-
-\item (Optional) Anonymized source code, with specification of all
-dependencies, including external libraries. [Yes/No/Not Applicable]
-
-\textbf{Not Applicable.} No claim depends on software or empirical output.
-\end{enumerate}
-
-\item For any theoretical claim, check if you include:
-\begin{enumerate}
-\item Statements of the full set of assumptions of all theoretical results.
-[Yes/No/Not Applicable]
-
-\textbf{Yes.} Section 2 states the model assumptions, and each result states
-its additional range, exploration, or measurability conditions.
-
-\item Complete proofs of all theoretical results. [Yes/No/Not Applicable]
-
-\textbf{Yes.} Core proofs appear in the main paper. The supplement gives the
-scalar moment details, weighted extension, consensus calculation, policy
-coupling, and full distributed regret proof.
-
-\item Clear explanations of any assumptions. [Yes/No/Not Applicable]
-
-\textbf{Yes.} Sections 2 and 6 explain the finite-action, oblivious-adversary,
-gossip-only, and local-computation scope.
-\end{enumerate}
-
-\item For all figures and tables that present empirical results, check if you
-include:
-\begin{enumerate}
-\item The code, data, and instructions needed to reproduce the main empirical
-results. [Yes/No/Not Applicable]
-
-\textbf{Not Applicable.} The paper is entirely theoretical. Table 1 only
-summarizes proved regret rates.
-
-\item All training details, including data splits and hyperparameters.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item A clear definition of the statistics and error bars.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item A description of the computing infrastructure used.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-\end{enumerate}
-
-\item If you are using existing assets or curating or releasing new assets,
-check if you include:
-\begin{enumerate}
-\item Citations of the creator if your work uses existing assets.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item License information of the assets, if applicable.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item New assets in the supplemental material or as a URL, if applicable.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item Information about consent from data providers or curators.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item Discussion of sensitive content, if applicable.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-\end{enumerate}
-
-\item If you used crowdsourcing or conducted research with human subjects,
-check if you include:
-\begin{enumerate}
-\item The full text of instructions given to participants and screenshots.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item Descriptions of potential participant risks, with links to
-Institutional Review Board approvals if applicable. [Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-
-\item The estimated hourly wage and total participant compensation.
-[Yes/No/Not Applicable]
-
-\textbf{Not Applicable.}
-\end{enumerate}
-\end{enumerate}
 
 \end{document}
