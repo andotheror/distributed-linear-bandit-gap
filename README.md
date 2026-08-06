@@ -30,7 +30,7 @@ $$
 
 $$
 \begin{aligned}
- \operatorname{Reg}_T \le C\left[ \sqrt{\log K\,(TB+rT/N)}\right.\\ \left. +(B+r/N)\log K+1 \right] 
+ \mathrm{Reg}_T \le C\left[ \sqrt{\log K\,(TB+rT/N)}\right.\\ \left. +(B+r/N)\log K+1 \right] 
 \end{aligned}
 $$
 
@@ -39,7 +39,7 @@ $$
 **Corollary.** Under the conditions of the referenced theorem, 
 
 $$
- \operatorname{Reg}_T =\widetilde O\!\left( \sqrt{(\rho^{-1/2}+r/N)T\log K} \right), 
+ \mathrm{Reg}_T =\widetilde O\!\left( \sqrt{(\rho^{-1/2}+r/N)T\log K} \right), 
 $$
 
  up to lower-order terms, with $O(r)$ communication per agent and round. Together with the lower bound of prior work, this is minimax optimal up to logarithmic factors.
