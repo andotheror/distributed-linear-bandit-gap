@@ -74,4 +74,12 @@ Yi, J. and Vojnovi{\'c}, M. (2023).
   Machine Learning}, volume 202 of {\em Proceedings of Machine Learning
   Research}, pages 39951--39967. PMLR.
 
+\bibitem[Zimmert and Lattimore, 2022]{zl}
+Zimmert, J. and Lattimore, T. (2022).
+\newblock Return of the bias: Almost minimax optimal high probability bounds
+  for adversarial linear bandits.
+\newblock In {\em Proceedings of Thirty Fifth Conference on Learning Theory},
+  volume 178 of {\em Proceedings of Machine Learning Research}, pages
+  3285--3312.
+
 \end{thebibliography}

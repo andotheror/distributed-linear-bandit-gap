@@ -27,56 +27,167 @@
 \newcommand{\cO}{\mathcal O}
 \newcommand{\DeltaK}{\Delta_K}
 
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
-\runningauthor{}
 
 \twocolumn[
 \aistatstitle{Pooled Exploration Closes the Distributed Linear-Bandit Gap}
 
 \aistatsauthor{Pahan Dewasurendra}
 
-\aistatsaddress{Johns Hopkins University\\[4pt] July 29, 2026}
+\aistatsaddress{Johns Hopkins University}
 ]
 
 \begin{abstract}
-Distributed adversarial linear bandits have two sources of difficulty. A network needs time to mix information, while bandit feedback needs enough collective exploration to identify a $d$-dimensional loss. The best known finite-action guarantee multiplies both costs by $d$. Its lower bound only multiplies the bandit cost by $d$, leaving a factor $\sqrt d$ gap in the communication term.
+Distributed adversarial linear bandits have two sources of difficulty. A
+network needs time to mix information, while bandit feedback needs enough
+collective exploration to identify a $d$-dimensional loss. The best known
+finite-action guarantee multiplies both costs by $d$. Its lower bound only
+multiplies the bandit cost by $d$, leaving a factor $\sqrt d$ gap in the
+communication term.
 
-We close this gap. The key is that exploration should stabilize the \emph{pooled} block estimate, not every local estimate separately. An exponential-potential argument with conditional Bernstein control allows a spanner exploration rate of order $\eta d/N$ across $N$ agents. The previous pointwise analysis requires order $\eta Bd$, where $B$ is the communication block length. A separate leverage lemma shows that the tiny uniform floor already present in the algorithm keeps every communicated spanner coordinate polynomially bounded, so reducing exploration does not weaken gossip.
+We close this gap. The key is that exploration should stabilize the
+\emph{pooled} block estimate, not every local estimate separately. An
+exponential-potential argument with conditional Bernstein control allows a
+spanner exploration rate of order $\eta d/N$ across $N$ agents. The previous
+pointwise analysis requires order $\eta Bd$, where $B$ is the communication
+block length. A separate leverage lemma shows that the tiny uniform floor
+already present in the algorithm keeps every communicated spanner coordinate
+polynomially bounded, so reducing exploration does not weaken gossip.
 
-For $K$ actions spanning dimension $r\le d$, spectral gap $\rho$, and horizon $T$, our algorithm communicates $O(r)$ scalars per agent and round and has per-agent regret \[ \widetilde O\!\left( \sqrt{\bigl(\rho^{-1/2}+r/N\bigr)T\log K} \right). \] This matches the known lower bound up to logarithmic factors and resolves the finite-action linear-bandit gap. The proof also gives a general mini-batch EXP2 theorem showing that independent agents pool both variance and the exploration needed for exponential stability.
+For $K$ actions spanning dimension $r\le d$, spectral gap $\rho$, and horizon
+$T$, our algorithm communicates $O(r)$ scalars per agent and round and has
+per-agent regret
+\[
+ \widetilde O\!\left(
+   \sqrt{\bigl(\rho^{-1/2}+r/N\bigr)T\log K}
+ \right).
+\]
+This matches the known lower bound up to logarithmic factors and resolves the
+finite-action linear-bandit gap. The proof also gives a general mini-batch
+EXP2 theorem showing that independent agents pool both variance and the
+exploration needed for exponential stability. A synchronized variant controls realized regret simultaneously for all agents with high probability against nonanticipating adaptive losses. Its communication delay is independent of action count, yielding an extension to compact action sets.
 \end{abstract}
 
 \section{Introduction}
 
-In a distributed adversarial bandit, $N$ agents face heterogeneous local losses and communicate only with neighbors. Each agent is judged against the best action for the global average loss. This model combines partial feedback with a network bottleneck and has become a basic test case for decentralized online learning \citep{cesabianchi2019delay,yi2023doubly}.
+In a distributed adversarial bandit, $N$ agents face heterogeneous local
+losses and communicate only with neighbors. Each agent is judged against the
+best action for the global average loss. This model combines partial feedback
+with a network bottleneck and has become a basic test case for decentralized
+online learning \citep{cesabianchi2019delay,yi2023doubly}.
 
-For $K$ unrelated arms, \citet{qiu2026near} recently identified the minimax rate \[ \widetilde\Theta\!\left( \sqrt{(\rho^{-1/2}+K/N)T} \right), \] where $\rho$ is the spectral gap of the gossip matrix. Their reduction holds a policy fixed for a block of length $B=\Theta(\rho^{-1/2}\log(KNT))$. While agents play the block, accelerated gossip mixes the previous block's loss estimates. Blocking converts the network problem into online learning with one-block-delayed feedback.
+For $K$ unrelated arms, \citet{qiu2026near} recently identified the minimax
+rate
+\[
+ \widetilde\Theta\!\left(
+ \sqrt{(\rho^{-1/2}+K/N)T}
+ \right),
+\]
+where $\rho$ is the spectral gap of the gossip matrix. Their reduction holds
+a policy fixed for a block of length
+$B=\Theta(\rho^{-1/2}\log(KNT))$. While agents play the block, accelerated
+gossip mixes the previous block's loss estimates. Blocking converts the
+network problem into online learning with one-block-delayed feedback.
 
-The linear case is subtler. Suppose the $K$ actions are vectors $a_1,\ldots,a_K\in\R^d$ and losses are linear. A volumetric spanner lets each agent communicate only $O(d)$ reconstructed losses rather than all $K$ coordinates \citep{hazan2016volumetric,bhaskara2023tight}. Qiu et al. obtain \[ \widetilde O\!\left( \sqrt{d(\rho^{-1/2}+1/N)T\log K} \right). \tag{1} \] Their lower bound is \[ \Omega\!\left( \sqrt{(\rho^{-1/2}+d/N)T\log K} \right). \tag{2} \] Thus (1) has an extra factor $\sqrt d$ exactly in the communication term. Closing this gap is posed as an open problem.
+The linear case is subtler. Suppose the $K$ actions are vectors
+$a_1,\ldots,a_K\in\R^d$ and losses are linear. A volumetric spanner lets each
+agent communicate only $O(d)$ reconstructed losses rather than all $K$
+coordinates \citep{hazan2016volumetric,bhaskara2023tight}. Qiu et al. obtain
+\[
+ \widetilde O\!\left(
+ \sqrt{d(\rho^{-1/2}+1/N)T\log K}
+ \right).
+ \tag{1}
+\]
+Their worst-case lower bound is
+\[
+ \Omega\!\left(
+ \sqrt{(\rho^{-1/2}+d/N)T\log K}
+ \right).
+ \tag{2}
+\]
+Thus (1) has an extra factor $\sqrt d$ exactly in the communication term.
+Closing this gap is posed as an open problem.
 
-The loss is not caused by the estimator's second moment. The published proof already obtains the sharp blockwise quantity \[ B^2+O(Bd/N). \tag{3} \] Instead, it controls every reconstructed loss pointwise before applying the standard EXP2 inequality. If $\beta$ is the mass assigned to a size-$O(d)$ spanner and $\eta$ is the learning rate, this requires $\beta=\Omega(\eta Bd)$. Exploration then costs $\Omega(\eta BdT)$ and inserts $d$ into the first term of (1).
+The loss is not caused by the estimator's second moment. The published proof
+already obtains the sharp blockwise quantity
+\[
+ B^2+O(Bd/N).
+ \tag{3}
+\]
+Instead, it controls every reconstructed loss pointwise before applying the
+standard EXP2 inequality. If $\beta$ is the mass assigned to a size-$O(d)$
+spanner and $\eta$ is the learning rate, this requires
+$\beta=\Omega(\eta Bd)$. Exploration then costs
+$\Omega(\eta BdT)$ and inserts $d$ into the first term of (1).
 
-Our starting observation is that the exponential update receives a global average of $NB$ conditionally independent estimates. It does not receive one local estimate. Conditional Bernstein control therefore needs only \[ \beta=\Theta(\eta d/N). \tag{4} \] This exploration costs $O(\eta dT/N)$, exactly the scale already present in (3). The factor $B$ disappears because Bernstein's range condition is applied to each summand after the $1/N$ averaging factor. The factor $N$ appears for the same reason.
+Our starting observation is that the exponential update receives a global
+average of $NB$ conditionally independent estimates. It does not receive one
+local estimate. Conditional Bernstein control therefore needs only
+\[
+ \beta=\Theta(\eta d/N).
+ \tag{4}
+\]
+This exploration costs $O(\eta dT/N)$, exactly the scale already present in
+(3). The factor $B$ disappears because Bernstein's range condition is applied
+to each summand after the $1/N$ averaging factor. The factor $N$ appears for
+the same reason.
 
-There is a second obstacle. Gossip convergence is deterministic and still needs bounded local messages. We show that the $1/T$ uniform action mixture already used by Qiu et al. implies \[ \bigl|\langle a_k,\widehat\theta_t(i)\rangle\bigr|\le KT \quad\text{for all }i,t,k. \tag{5} \] This bound does not use $\beta$. It follows from a leverage comparison with the unweighted action covariance. Hence (4) preserves the original inverse-polynomial consensus error and $O(d)$ communication.
+There is a second obstacle. Gossip convergence is deterministic and still
+needs bounded local messages. We show that the $1/T$ uniform action mixture
+already used by Qiu et al. implies
+\[
+ \bigl|\langle a_k,\widehat\theta_t(i)\rangle\bigr|\le KT
+ \quad\text{for all }i,t,k.
+ \tag{5}
+\]
+This bound does not use $\beta$. It follows from a leverage comparison with
+the unweighted action covariance. Hence (4) preserves the original
+inverse-polynomial consensus error and $O(d)$ communication.
 
 \paragraph{Contributions.}
 Our results are entirely theoretical.
 \begin{itemize}
 \item We prove a pooled EXP2 lemma for heterogeneous mini-batches. It replaces
-pointwise exponential stability by a conditional log-moment bound. With $N$ independent agents, both estimator variance and required exploration improve by $N$.
+pointwise exponential stability by a conditional log-moment bound. With $N$
+independent agents, both estimator variance and required exploration improve
+by $N$.
 
 \item We prove the uniform-floor leverage bound (5). It decouples message
 boundedness from the spanner exploration used for statistical stability.
 
 \item Combining these facts with the blocking and accelerated-gossip
-reduction of \citet{qiu2026near} gives regret \[ O\!\left( \sqrt{\log K\,(TB+rT/N)} +(B+r/N)\log K \right) \] for effective dimension $r$. This matches (2) up to logarithmic factors and uses $O(r)$ communicated scalars per agent and round.
+reduction of \citet{qiu2026near} gives regret
+\[
+ O\!\left(
+ \sqrt{\log K\,(TB+rT/N)}
+ +(B+r/N)\log K
+ \right)
+\]
+for effective dimension $r$. This matches (2) up to logarithmic factors and
+uses $O(r)$ communicated scalars per agent and round.
 \end{itemize}
 
 \paragraph{Related work.}
-Classical EXP2 mixes exponential weights with a geometric exploration design. Its analysis couples the exploration mass to a worst-case reconstructed loss \citep{bubeck2012minimax}. Delayed adversarial linear bandits can instead use distribution truncation or barrier stability \citep{ito2020delay,vanderhoeven2023unified}. Those methods address temporal delay for one loss stream. They do not exploit averaging across heterogeneous agents and their linear-bandit delay terms retain dimension dependence. Earlier decentralized adversarial work treats unrelated arms \citep{yi2023doubly}. Accelerated-gossip blocking was developed for decentralized online convex optimization \citep{wan2024nearly}. The recent black-box reduction of \citet{qiu2026near} is the first result that combines finite-action adversarial linear bandits, heterogeneous local losses, gossip-only communication, and $O(d)$-dimensional messages. Our theorem changes its exploration and potential analysis while retaining its network protocol.
+Classical EXP2 mixes exponential weights with a geometric exploration design.
+Its analysis couples the exploration mass to a worst-case reconstructed loss
+\citep{bubeck2012minimax}. Delayed adversarial linear bandits can instead use
+distribution truncation or barrier stability
+\citep{ito2020delay,vanderhoeven2023unified}. \citet{ito2020delay} also study cooperative agents facing a common loss. Here different agents can have different losses on the same round. Here the question is how the communication term scales with rank when the number of available actions is specified separately.
+Earlier decentralized adversarial work treats unrelated arms
+\citep{yi2023doubly}. Accelerated-gossip blocking was developed for
+decentralized online convex optimization \citep{wan2024nearly}. The recent
+black-box reduction of \citet{qiu2026near} is the first result that combines
+finite-action adversarial linear bandits, heterogeneous local losses,
+gossip-only communication, and $O(d)$-dimensional messages. Our theorem
+changes its exploration and potential analysis while retaining its network
+protocol.
 
-Table~\ref{tab:rates} isolates the gap. We suppress logarithmic factors in $K$, $N$, and $T$, and write $B\asymp\rho^{-1/2}$ for the communication cost. The action-dependent term improves with the number of agents, while the network term cannot improve with $N$ in the heterogeneous model.
+Table~\ref{tab:rates} isolates the gap. We suppress logarithmic factors in
+$K$, $N$, and $T$, and write $B\asymp\rho^{-1/2}$ for the communication
+cost. The action-dependent term improves with the number of agents, while the
+network term cannot improve with $N$ in the heterogeneous model.
 
 \begin{table}[t]
 \centering
@@ -98,22 +209,64 @@ Known lower bound & $\sqrt{(B+r/N)T}$ & any \\
 \section{Problem and Algorithm}
 \label{sec:setting}
 
-There are $N$ agents connected by an undirected graph. Communication uses a symmetric doubly stochastic matrix $W$ supported on the graph. Write $\sigma_2(W)$ for its second singular value and $\rho=1-\sigma_2(W)>0$.
+There are $N$ agents connected by an undirected graph. Communication uses a
+symmetric doubly stochastic matrix $W$ supported on the graph. Write
+$\sigma_2(W)$ for its second singular value and
+$\rho=1-\sigma_2(W)>0$.
+We accelerate gossip on $(I+W)/2$, using the spectral gap of this matrix for the momentum. This averaging is implementable in one communication round. Its eigenvalues off consensus lie in $[\rho/2,1-\rho/2]$, so it is positive semidefinite and the stated block length suffices.
 
-The common finite action set is $\Omega=\{a_1,\ldots,a_K\}\subset\R^d$. Let \[ r=\dim\operatorname{span}(\Omega). \] All inverses below are restricted to this span. This is equivalent to representing the actions in $\R^r$. An oblivious adversary chooses $\theta_t(i)\in\R^r$ such that \[ \ell_t(i,k)=\langle a_k,\theta_t(i)\rangle\in[-1,1] \] for every agent, round, and action. Define the global average loss \[ \bar\ell_t(k)=\frac1N\sum_{i=1}^N\ell_t(i,k). \] Agent $i$ samples $A_t(i)$ from $p_t(i)\in\DeltaK$ and observes only $\ell_t(i,A_t(i))$. Its pseudo-regret is \[ \operatorname{Reg}_T(i) =\max_{k\in[K]}\E\sum_{t=1}^T \langle p_t(i)-e_k,\bar\ell_t\rangle. \] We bound $\operatorname{Reg}_T=\max_i\operatorname{Reg}_T(i)$.
+The common finite action set is
+$\Omega=\{a_1,\ldots,a_K\}\subset\R^d$. Let
+\[
+ r=\dim\operatorname{span}(\Omega).
+\]
+All inverses below are restricted to this span. This is equivalent to
+representing the actions in $\R^r$. An oblivious adversary chooses
+$\theta_t(i)\in\R^r$ such that
+\[
+ \ell_t(i,k)=\langle a_k,\theta_t(i)\rangle\in[-1,1]
+\]
+for every agent, round, and action. Define the global average loss
+\[
+ \bar\ell_t(k)=\frac1N\sum_{i=1}^N\ell_t(i,k).
+\]
+Agent $i$ samples $A_t(i)$ from $p_t(i)\in\DeltaK$ and observes only
+$\ell_t(i,A_t(i))$. Its pseudo-regret is
+\[
+ \operatorname{Reg}_T(i)
+ =\max_{k\in[K]}\E\sum_{t=1}^T
+ \langle p_t(i)-e_k,\bar\ell_t\rangle.
+\]
+We bound $\operatorname{Reg}_T=\max_i\operatorname{Reg}_T(i)$.
 
-Let $S=\{b_1,\ldots,b_s\}\subseteq\Omega$ be an $\ell_2$ volumetric spanner. Thus $s\le3r$ and every action has a representation \[ a_k=\sum_{j=1}^s\lambda_j^{(k)}b_j, \qquad \|\lambda^{(k)}\|_2\le1. \tag{6} \] Such a spanner is efficiently computable \citep{bhaskara2023tight}.
+Let $S=\{b_1,\ldots,b_s\}\subseteq\Omega$ be an $\ell_2$ volumetric
+spanner. Thus $s\le3r$ and every action has a representation
+\[
+ a_k=\sum_{j=1}^s\lambda_j^{(k)}b_j,
+ \qquad \|\lambda^{(k)}\|_2\le1.
+ \tag{6}
+\]
+Such a spanner is efficiently computable \citep{bhaskara2023tight}.
 
-Our algorithm uses the reduction and notation of \citet{qiu2026near}. Divide time into blocks $\mathcal T_\tau$ of length $B$, where \[ B=\Theta\!\left(\rho^{-1/2}\log(KNT)\right) \tag{7} \]
+Our algorithm uses the reduction and notation of \citet{qiu2026near}. Divide
+time into blocks $\mathcal T_\tau$ of length $B$, where
+\[
+ B=\Theta\!\left(\rho^{-1/2}\log(KNT)\right)
+ \tag{7}
+\]
 \setcounter{equation}{7}
-is large enough for accelerated gossip \citep{liu2011accelerated} to have contraction at most $(K T)^{-6}N^{-1/2}$. Two entropy-FTRL instances alternate between odd and even blocks, removing the one-block feedback delay. Let $q_\tau(i)$ be the base policy produced for agent $i$. The sampling policy is
+is large enough for accelerated gossip \citep{liu2011accelerated} to have
+contraction at most $(K T)^{-6}N^{-1/2}$. Two entropy-FTRL instances alternate between odd and
+even blocks, removing the one-block feedback delay. Let $q_\tau(i)$ be the
+base policy produced for agent $i$. The sampling policy is
 \begin{equation}
  p_\tau(i)=(1-\alpha-\beta)q_\tau(i)
  +\alpha u_K+\beta u_S,
  \qquad \alpha=T^{-1},
  \label{eq:mixture}
 \end{equation}
-where $u_K$ is uniform on all actions and $u_S$ is uniform on the spanner. The change from prior work is
+where $u_K$ is uniform on all actions and $u_S$ is uniform on the spanner.
+The change from prior work is
 \begin{equation}
  \beta=32\eta s/N,
  \label{eq:beta}
@@ -126,28 +279,60 @@ Within a block, define
  \widehat\theta_t(i)&=M_\tau(i)^{-1}a_{A_t(i)}
        \ell_t(i,A_t(i)).\label{eq:estimator}
 \end{align}
-Agent $i$ accumulates only $(\langle b_j,\widehat\theta_t(i)\rangle)_{j=1}^s$ and performs one accelerated gossip step per round on the previous block's $s$-vector. At block end, the local FTRL instance reconstructs all $K$ coordinates through (6). Thus communication is $s\le3r$ scalars per agent and round.
+Agent $i$ accumulates only
+$(\langle b_j,\widehat\theta_t(i)\rangle)_{j=1}^s$ and performs one accelerated
+gossip step per round on the previous block's $s$-vector. At block end, the
+local FTRL instance reconstructs all $K$ coordinates through (6). Thus
+communication is $s\le3r$ scalars per agent and round.
 
 \paragraph{Block protocol.}
-For clarity, one block performs four operations. First, agent $i$ queries the appropriate parity instance of entropy FTRL and forms \eqref{eq:mixture}. Second, it keeps this sampling policy fixed for $B$ rounds and accumulates the $s$ spanner coordinates of \eqref{eq:estimator}. Third, in parallel with play, it takes $B$ accelerated-gossip steps on the preceding block's accumulated vector. Fourth, it reconstructs all action losses from the mixed vector and feeds them to the FTRL instance that next acts on the same parity. Each block's feedback is therefore available before that instance is queried again. This is the standard two-copy reduction from a one-block delay \citep{joulani2013online,qiu2026near}.
+For clarity, one block performs four operations. First, agent $i$ queries the
+appropriate parity instance of entropy FTRL and forms
+\eqref{eq:mixture}. Second, it keeps this sampling policy fixed for $B$ rounds
+and accumulates the $s$ spanner coordinates of \eqref{eq:estimator}. Third, in
+parallel with play, it takes $B$ accelerated-gossip steps on the preceding
+block's accumulated vector. Fourth, it reconstructs all action losses from
+the mixed vector and feeds them to the FTRL instance that next acts on the
+same parity. Each block's feedback is therefore available before that
+instance is queried again. This is the standard two-copy reduction from a
+one-block delay \citep{joulani2013online,qiu2026near}.
 
-The protocol only needs the spectral gap and the common spanner as shared preprocessing information. It does not transmit action identities, local loss coefficients, or $K$-dimensional vectors. The estimator is unbiased under heterogeneous losses because each local covariance $M_\tau(i)$ matches the agent's own sampling policy.
+The protocol only needs the spectral gap and the common spanner as shared
+preprocessing information. It does not transmit action identities, local loss
+coefficients, or $K$-dimensional vectors. The estimator is unbiased under
+heterogeneous losses because each local covariance $M_\tau(i)$ matches the
+agent's own sampling policy.
 
 \section{Pooled Exponential Stability}
 \label{sec:pooling}
 
-We first isolate the online-learning fact that removes the dimension loss. Fix one block and condition on all prior randomness. Let $q\in\DeltaK$ be a ghost entropy-FTRL policy and let $p_i$ be the sampling policy of agent $i$. For $b$ conditionally independent samples per agent, define
+We first isolate the online-learning fact that removes the dimension loss.
+Fix one block and condition on all prior randomness. Let $q\in\DeltaK$ be a
+ghost entropy-FTRL policy and let $p_i$ be the sampling policy of agent $i$.
+For $b$ conditionally independent samples per agent, define
 \begin{align}
  X_{i,t,k}&=\langle a_k,M_i^{-1}a_{A_t(i)}\rangle
               \ell_t(i,A_t(i)),\label{eq:X}\\
  Z_k&=\frac1N\sum_{i=1}^N\sum_{t=1}^bX_{i,t,k},
  &L_k&=\E[Z_k\mid\cF].\label{eq:Z}
 \end{align}
-Here $M_i=\sum_kp_i(k)a_ka_k^\top$. Unbiasedness gives $L_k=N^{-1}\sum_{i,t}\ell_t(i,k)$, so $|L_k|\le b$.
+Here $M_i=\sum_kp_i(k)a_ka_k^\top$. Unbiasedness gives
+$L_k=N^{-1}\sum_{i,t}\ell_t(i,k)$, so $|L_k|\le b$.
+
+\paragraph{Two scales in a single update.}
+The mean $L_k$ can accumulate coherently for $b$ rounds. Even if every agent knows its own losses exactly, identical losses on all agents can give $|L_k|=b$. The centered estimate behaves differently. Each independent summand enters $Z_k$ with coefficient $1/N$, so the sum of the squared coefficients is $b/N$. The largest coefficient is only $1/N$. These three quantities explain the separate roles of $b^2$, $b/N$, and $1/N$ in the next lemma: they govern the mean contribution, the conditional variance, and the exploration needed for the exponential moment.
 
 \begin{lemma}[Pooled log-moment bound]
 \label{lem:mgf}
-Suppose $q(k)/p_i(k)\le C_0$ for all $i,k$, and $M_i\succeq(\beta/s)\sum_{j=1}^sb_jb_j^\top$. If \[ 0<\beta\le1, \qquad \eta b\le\frac18, \qquad \beta\ge32\eta s/N, \] then
+Suppose $q(k)/p_i(k)\le C_0$ for all $i,k$, and
+$M_i\succeq(\beta/s)\sum_{j=1}^sb_jb_j^\top$. If
+\[
+ 0<\beta\le1,
+ \qquad
+ \eta b\le\frac18,
+ \qquad \beta\ge32\eta s/N,
+\]
+then
 \begin{multline}
  \E\!\left[\log\sum_{k=1}^Kq(k)e^{-\eta Z_k}\,\middle|\,\cF\right]
  \le-\eta\langle q,L\rangle\\
@@ -156,22 +341,28 @@ Suppose $q(k)/p_i(k)\le C_0$ for all $i,k$, and $M_i\succeq(\beta/s)\sum_{j=1}^s
 \end{multline}
 \end{lemma}
 
-The distinction from standard EXP2 is central. A pointwise argument requires $\eta|Z_k|=O(1)$ and therefore $\beta=\Omega(\eta br)$. Lemma~\ref{lem:mgf} requires only that each centered summand in $Z_k$ has small exponential scale. Its $1/N$ coefficient gives \eqref{eq:beta}.
+The distinction from standard EXP2 is central. A pointwise argument requires
+$\eta|Z_k|=O(1)$ and therefore $\beta=\Omega(\eta br)$. Lemma~\ref{lem:mgf}
+requires only that each centered summand in $Z_k$ has small exponential
+scale. Its $1/N$ coefficient gives \eqref{eq:beta}.
 
 \begin{proof}
-The spanner property gives $a_k^TM_i^{-1}a_k\le s/\beta$. Hence
+The spanner property gives
+$a_k^TM_i^{-1}a_k\le s/\beta$. Hence
 \begin{align}
  |X_{i,t,k}|&\le s/\beta,\notag\\
  \left|\frac{X_{i,t,k}-\E[X_{i,t,k}\mid\cF]}N\right|
  &\le\frac{2s}{\beta N}\le\frac1{16\eta}.
  \label{eq:range}
 \end{align}
-Let $v_k=\Var(Z_k\mid\cF)$. The standard covariance-estimator calculation gives
+Let $v_k=\Var(Z_k\mid\cF)$. The standard covariance-estimator calculation
+gives
 \begin{equation}
  v_k\le\frac1{N^2}\sum_{i,t}a_k^TM_i^{-1}a_k.
  \label{eq:vk}
 \end{equation}
-In particular, $v_k\le bs/(\beta N)\le b/(32\eta)$. Also, with $M_q=\sum_kq(k)a_ka_k^\top$,
+In particular, $v_k\le bs/(\beta N)\le b/(32\eta)$. Also, with
+$M_q=\sum_kq(k)a_ka_k^\top$,
 \begin{align}
  \sum_kq(k)v_k
  &\le\frac1{N^2}\sum_{i,t}\tr(M_i^{-1}M_q)\notag\\
@@ -179,7 +370,14 @@ In particular, $v_k\le bs/(\beta N)\le b/(32\eta)$. Also, with $M_q=\sum_kq(k)a_
 \end{align}
 The last step uses $M_q\preceq C_0M_i$.
 
-Conditional Bernstein and \eqref{eq:range} imply \[ \E[e^{-\eta Z_k}\mid\cF] \le e^{-\eta L_k+\eta^2v_k}. \] Conditional Jensen moves the expectation outside the logarithm. Since $|\eta L_k|\le1/8$ and $\eta^2v_k\le1/256$, the elementary bound $e^x\le1+x+x^2$ for $|x|\le1/4$ yields
+Conditional Bernstein and \eqref{eq:range} imply
+\[
+ \E[e^{-\eta Z_k}\mid\cF]
+ \le e^{-\eta L_k+\eta^2v_k}.
+\]
+Conditional Jensen moves the expectation outside the logarithm. Since
+$|\eta L_k|\le1/8$ and $\eta^2v_k\le1/256$, the elementary bound
+$e^x\le1+x+x^2$ for $|x|\le1/4$ yields
 \begin{align*}
  &\E\!\left[\log\sum_kq(k)e^{-\eta Z_k}\mid\cF\right]\\
  &\quad\le\log\sum_kq(k)e^{-\eta L_k+\eta^2v_k}\\
@@ -193,7 +391,10 @@ Telescoping the exponential potential gives the following mini-batch result.
 
 \begin{theorem}[Pooled EXP2]
 \label{thm:pooled}
-Consider $m$ meta-rounds, each containing $b$ independent samples at each of $N$ agents. Let entropy FTRL update $q_j$ with the pooled estimates $Z_j$. Suppose the conditions of Lemma~\ref{lem:mgf} hold at every meta-round. Then for every action $k$,
+Consider $m$ meta-rounds, each containing $b$ independent samples at each of
+$N$ agents. Let entropy FTRL update $q_j$ with the pooled estimates $Z_j$.
+Suppose the conditions of Lemma~\ref{lem:mgf} hold at every meta-round. Then
+for every action $k$,
 \begin{equation}
  \E\sum_{j=1}^m\langle q_j-e_k,Z_j\rangle
  \le\frac{\log K}{\eta}
@@ -203,39 +404,58 @@ Consider $m$ meta-rounds, each containing $b$ independent samples at each of $N$
 \end{theorem}
 
 \begin{proof}
-Initialize weights $w_1(k)=1$ and update $w_{j+1}(k)=w_j(k)e^{-\eta Z_j(k)}$. Their normalized values are $q_j$. For every fixed comparator $k$,
+Initialize weights $w_1(k)=1$ and update
+$w_{j+1}(k)=w_j(k)e^{-\eta Z_j(k)}$. Their normalized values are $q_j$.
+For every fixed comparator $k$,
 \begin{align*}
  -\eta\sum_{j=1}^mZ_j(k)-\log K
  &\le\log\frac{\sum_uw_{m+1}(u)}{\sum_uw_1(u)}\\
  &=\sum_{j=1}^m\log\sum_uq_j(u)e^{-\eta Z_j(u)}.
 \end{align*}
-Condition on the pre-round filtration and apply Lemma~\ref{lem:mgf} to each summand. Since $q_j$ is measurable before $Z_j$ is generated, $\E\langle q_j,Z_j\rangle=\E\langle q_j,L_j\rangle$. Rearranging proves \eqref{eq:pooled}.
+Condition on the pre-round filtration and apply Lemma~\ref{lem:mgf} to each
+summand. Since $q_j$ is measurable before $Z_j$ is generated,
+$\E\langle q_j,Z_j\rangle=\E\langle q_j,L_j\rangle$. Rearranging proves
+\eqref{eq:pooled}.
 \end{proof}
 
-For $N=1$ and $b=1$, the exploration scale in this theorem is the classical $\Theta(\eta r)$. For general $N$, both its variance and its required exploration are divided by $N$. Increasing the batch length $b$ increases the mean-square term but does not increase the exploration needed for exponential stability.
+For $N=1$ and $b=1$, the exploration scale in this theorem is the classical
+$\Theta(\eta r)$. For general $N$, both its variance and its required
+exploration are divided by $N$. Increasing the batch length $b$ increases the
+mean-square term but does not increase the exploration needed for exponential
+stability.
 
 The same argument separates pooling into two norms for nonuniform objectives.
 
 \begin{corollary}[Weighted pooling]
 \label{cor:weighted}
-Let $w\in\Delta_N$ and replace \eqref{eq:Z} by $Z_k=\sum_iw_i\sum_{t=1}^bX_{i,t,k}$. If
+Let $w\in\Delta_N$ and replace \eqref{eq:Z} by
+$Z_k=\sum_iw_i\sum_{t=1}^bX_{i,t,k}$. If
 \begin{equation}
  \beta\ge32\eta s\|w\|_\infty,
  \label{eq:weighted-beta}
 \end{equation}
-then the conclusion of Theorem~\ref{thm:pooled} holds with its variance term $C_0br/N$ replaced by $C_0br\|w\|_2^2$.
+then the conclusion of Theorem~\ref{thm:pooled} holds with its variance term
+$C_0br/N$ replaced by
+$C_0br\|w\|_2^2$.
 \end{corollary}
 
-Thus the effective number of samples is $\|w\|_2^{-2}$, while exponential stability is controlled by the largest aggregation weight. These quantities coincide at $N$ for uniform averaging but can differ under personalized or importance-weighted network objectives. The supplement gives the weighted calculation.
+Thus the effective number of samples is $\|w\|_2^{-2}$, while exponential
+stability is controlled by the largest aggregation weight. These quantities
+coincide at $N$ for uniform averaging but can differ under personalized or
+importance-weighted network objectives. The supplement gives the weighted
+calculation.
 
 \section{Uniform Exploration Is Enough for Gossip}
 \label{sec:gossip}
 
-Reducing $\beta$ appears to make the local coefficient estimator large. The next lemma shows that the uniform floor $\alpha$ already provides the polynomial bound needed by accelerated gossip.
+Reducing $\beta$ appears to make the local coefficient estimator large. The
+next lemma shows that the uniform floor $\alpha$ already provides the
+polynomial bound needed by accelerated gossip.
 
 \begin{lemma}[Uniform-floor leverage]
 \label{lem:floor}
-Let $\Sigma=\sum_{k=1}^Ka_ka_k^\top$ on the action span. If $p(k)\ge\alpha/K$ and $M=\sum_kp(k)a_ka_k^\top$, then
+Let $\Sigma=\sum_{k=1}^Ka_ka_k^\top$ on the action span. If
+$p(k)\ge\alpha/K$ and $M=\sum_kp(k)a_ka_k^\top$, then
 \begin{equation}
  a_k^TM^{-1}a_k\le K/\alpha
  \quad\text{for every }k.
@@ -250,33 +470,53 @@ Consequently, when $\alpha=1/T$ and $|\ell(A)|\le1$,
 \end{lemma}
 
 \begin{proof}
-We have $M\succeq(\alpha/K)\Sigma$. Also $a_ka_k^\top\preceq\Sigma$, which implies $a_k^T\Sigma^{-1}a_k\le1$. This proves \eqref{eq:floor-leverage}. Equation \eqref{eq:message} follows by Cauchy--Schwarz in the $M^{-1}$ norm.
+We have $M\succeq(\alpha/K)\Sigma$. Also
+$a_ka_k^\top\preceq\Sigma$, which implies
+$a_k^T\Sigma^{-1}a_k\le1$. This proves \eqref{eq:floor-leverage}.
+Equation \eqref{eq:message} follows by Cauchy--Schwarz in the $M^{-1}$ norm.
 \end{proof}
 
-A block's $s$-dimensional spanner message therefore has norm at most $B\sqrt{s}KT$. Substitution into the accelerated-gossip contraction used in \citet{qiu2026near} gives, for the exact global spanner estimate $\bar Z_\tau^S$ and every local output $Z_\tau^B(i)$,
+A block's $s$-dimensional spanner message therefore has norm at most
+$B\sqrt{s}KT$. Substitution into the accelerated-gossip contraction used in
+\citet{qiu2026near} gives, for the exact global spanner estimate
+$\bar Z_\tau^S$ and every local output $Z_\tau^B(i)$,
 \begin{equation}
  \|Z_\tau^B(i)-\bar Z_\tau^S\|_2
  \le \delta_S:=\frac{2B\sqrt{s}}{T^5K^5}.
  \label{eq:consensus}
 \end{equation}
-Reconstruction through (6) does not enlarge any coordinate error and enlarges the full $K$-vector norm by at most $\sqrt K$.
+Reconstruction through (6) does not enlarge any coordinate error and enlarges
+the full $K$-vector norm by at most $\sqrt K$.
 
-Let $q_\tau$ be the ghost entropy-FTRL policy updated with exact global estimates, and let $q_\tau(i)$ be agent $i$'s policy updated with its gossip approximations. Strong convexity of negative entropy and \eqref{eq:consensus} give
+Let $q_\tau$ be the ghost entropy-FTRL policy updated with exact global
+estimates, and let $q_\tau(i)$ be agent $i$'s policy updated with its gossip
+approximations. Strong convexity of negative entropy and
+\eqref{eq:consensus} give
 \begin{equation}
  \|q_\tau-q_\tau(i)\|_2
  \le \eta(T/B)\sqrt K\,\delta_S
  \le \frac{1}{KT}.
  \label{eq:policy-coupling}
 \end{equation}
-For $\alpha+\beta\le3/4$, equations \eqref{eq:mixture} and \eqref{eq:policy-coupling} imply
+For $\alpha+\beta\le3/4$, equations \eqref{eq:mixture} and
+\eqref{eq:policy-coupling} imply
 \begin{equation}
  \frac{q_\tau(k)}{p_\tau(i,k)}\le4
  \quad\text{for all }\tau,i,k.
  \label{eq:ratio}
 \end{equation}
-Indeed, \eqref{eq:policy-coupling} gives $q_\tau(k)\le q_\tau(i,k)+\alpha/K$, while $p_\tau(i,k)\ge(1-\alpha-\beta)q_\tau(i,k)+\alpha/K$ and $1-\alpha-\beta\ge1/4$. This proves \eqref{eq:ratio} and verifies Lemma~\ref{lem:mgf} with $C_0=4$.
+Indeed, \eqref{eq:policy-coupling} gives
+$q_\tau(k)\le q_\tau(i,k)+\alpha/K$, while
+$p_\tau(i,k)\ge(1-\alpha-\beta)q_\tau(i,k)+\alpha/K$ and
+$1-\alpha-\beta\ge1/4$. This proves \eqref{eq:ratio} and verifies
+Lemma~\ref{lem:mgf} with $C_0=4$.
 
-The coupling also has constant regret cost. By Lemma~\ref{lem:floor}, every coordinate of an exact global block estimate has magnitude at most $BKT$, so its Euclidean norm is at most $BK^{3/2}T$. Before the final simplification in \eqref{eq:policy-coupling}, policy distance is at most $2\eta\sqrt{sK}/(T^4K^5)$. Summing the product of these two bounds over at most $T/B$ blocks gives
+The coupling also has constant regret cost. By
+Lemma~\ref{lem:floor}, every coordinate of an exact global block estimate has
+magnitude at most $BKT$, so its Euclidean norm is at most $BK^{3/2}T$.
+Before the final simplification in \eqref{eq:policy-coupling}, policy distance
+is at most $2\eta\sqrt{sK}/(T^4K^5)$. Summing the product of these two bounds
+over at most $T/B$ blocks gives
 \begin{equation}
  \sum_\tau\left|
  \langle q_\tau(i)-q_\tau,\bar Z_\tau\rangle
@@ -284,7 +524,9 @@ The coupling also has constant regret cost. By Lemma~\ref{lem:floor}, every coor
  \le\frac{2\eta\sqrt s}{T^2K^3}\le1.
  \label{eq:coupling-cost}
 \end{equation}
-Thus local policies can be analyzed through the exact pooled estimates without paying a dimension or network factor. Full indexing for the two parity subsequences is in the supplement.
+Thus local policies can be analyzed through the exact pooled estimates without
+paying a dimension or network factor. Full indexing for the two parity
+subsequences is in the supplement.
 
 \section{Minimax Regret}
 \label{sec:main}
@@ -297,11 +539,14 @@ Set $D=TB+rT/N$ and choose
  \qquad \beta=32\eta s/N,
  \label{eq:parameters}
 \end{equation}
-for a sufficiently small numerical $c$. The caps ensure $\eta B\le1/8$, $\beta\le1/4$, and $\alpha+\beta\le3/4$.
+for a sufficiently small numerical $c$. The caps ensure
+$\eta B\le1/8$, $\beta\le1/4$, and $\alpha+\beta\le3/4$.
 
 \begin{theorem}[Distributed linear-bandit upper bound]
 \label{thm:main}
-Assume $T\ge3$, $K\ge2$, and use a block length satisfying (7). The algorithm of Section~\ref{sec:setting}, with parameters \eqref{eq:parameters}, communicates at most $3r$ real numbers per agent and round and satisfies
+Assume $T\ge3$, $K\ge2$, and use a block length satisfying (7). The algorithm
+of Section~\ref{sec:setting}, with parameters \eqref{eq:parameters},
+communicates at most $3r$ real numbers per agent and round and satisfies
 \begin{multline}
  \operatorname{Reg}_T
  \le C\left[
@@ -314,13 +559,30 @@ for a numerical constant $C$.
 \end{theorem}
 
 \begin{proof}
-For block $\tau$, let \[ L_\tau(k)=\sum_{t\in\mathcal T_\tau}\bar\ell_t(k) \] be the true cumulative global loss and let $\bar Z_\tau(k)$ be the exact global average of the reconstructed estimates. Conditional unbiasedness of \eqref{eq:estimator} gives
+For block $\tau$, let
+\[
+ L_\tau(k)=\sum_{t\in\mathcal T_\tau}\bar\ell_t(k)
+\]
+be the true cumulative global loss and let $\bar Z_\tau(k)$ be the exact
+global average of the reconstructed estimates. Conditional unbiasedness of
+\eqref{eq:estimator} gives
 \begin{equation}
  \E[\bar Z_\tau(k)\mid\cF_\tau]=L_\tau(k).
  \label{eq:block-unbiased}
 \end{equation}
 
-Fix one parity subsequence. The ghost policy is measurable before the current block's actions. Equations \eqref{eq:ratio} and \eqref{eq:cov} verify the domination and spanner-covariance conditions of Theorem~\ref{thm:pooled} with $b=B$ and $C_0=4$. If this parity has $m$ blocks, then for every comparator $k$ its ghost regret is at most \[ \frac{\log K}{\eta}+3\eta m(B^2+4Br/N). \] Equation \eqref{eq:block-unbiased} replaces exact estimates by true block losses in expectation. Equation \eqref{eq:coupling-cost} then transfers the bound to agent $i$ at additive cost one. Summing both parities and using $m_0+m_1=T/B$ gives
+Fix one parity subsequence. The ghost policy is measurable before the current
+block's actions. Equations \eqref{eq:ratio} and \eqref{eq:cov} verify the
+domination and spanner-covariance conditions of Theorem~\ref{thm:pooled} with
+$b=B$ and $C_0=4$. If this parity has $m$ blocks, then for every comparator
+$k$ its ghost regret is at most
+\[
+ \frac{\log K}{\eta}+3\eta m(B^2+4Br/N).
+\]
+Equation \eqref{eq:block-unbiased} replaces exact estimates by true block
+losses in expectation. Equation \eqref{eq:coupling-cost} then transfers the
+bound to agent $i$ at additive cost one. Summing both parities and using
+$m_0+m_1=T/B$ gives
 \begin{equation}
  \E\sum_\tau\langle q_\tau(i)-e_k,L_\tau\rangle
  \le\frac{2\log K}{\eta}
@@ -336,7 +598,22 @@ The actual sampling policy has two exploration mixtures. For every block,
  &\quad+\alpha\langle u_K-e_k,L_\tau\rangle
  +\beta\langle u_S-e_k,L_\tau\rangle.
 \end{align*}
-Every coordinate of $L_\tau$ is in $[-B,B]$. The last two terms sum to at most \[ 2\alpha T+2\beta T \le2+64\eta sT/N =O(1+\eta rT/N). \] This is absorbed by the variance term in \eqref{eq:base-regret}, proving \[ \operatorname{Reg}_T \le \frac{2\log K}{\eta}+C_2\eta D+C_3. \] If the square-root choice in \eqref{eq:parameters} is active, balancing gives $O(\sqrt{D\log K})$. If the $1/B$ cap is active, then $D<B^2\log K$ up to constants and both terms are $O(B\log K)$. The $N/r$ cap similarly contributes $O((r/N)\log K)$. This gives \eqref{eq:main-rate}.
+Every coordinate of $L_\tau$ is in $[-B,B]$. The last two terms sum to at
+most
+\[
+ 2\alpha T+2\beta T
+ \le2+64\eta sT/N
+ =O(1+\eta rT/N).
+\]
+This is absorbed by the variance term in \eqref{eq:base-regret}, proving
+\[
+ \operatorname{Reg}_T
+ \le \frac{2\log K}{\eta}+C_2\eta D+C_3.
+\]
+If the square-root choice in \eqref{eq:parameters} is active, balancing gives
+$O(\sqrt{D\log K})$. If the $1/B$ cap is active, then
+$D<B^2\log K$ up to constants and both terms are $O(B\log K)$. The $N/r$ cap
+similarly contributes $O((r/N)\log K)$. This gives \eqref{eq:main-rate}.
 \end{proof}
 
 Substituting (7) yields the advertised network rate.
@@ -351,21 +628,228 @@ Under the conditions of Theorem~\ref{thm:main},
  \right),
  \label{eq:tilde-rate}
 \end{equation}
-up to lower-order terms, with $O(r)$ communication per agent and round. Together with the lower bound of \citet[Theorem 9]{qiu2026near}, this is minimax optimal up to logarithmic factors.
+up to lower-order terms, with $O(r)$ communication per agent and round.
+Together with the lower bound of \citet[Theorem 9]{qiu2026near}, this is
+minimax optimal up to logarithmic factors in the worst case. The lower bound allows the action set and communication graph to be chosen against the algorithm for sufficiently large $N,T$. The two obstructions can be witnessed separately: the maximum of their individual lower bounds is within a constant factor of their sum. A fixed graph and action set may admit a smaller regret bound.
 \end{corollary}
 
 \paragraph{Where pooling matters.}
-If $N=1$, \eqref{eq:parameters} uses $\beta=\Theta(\eta r)$ and recovers the usual finite-action linear-bandit scaling. If $N$ is large, the information term $r/N$ and the exploration mass shrink together. The communication term does not vanish because a policy still waits one block for network-wide information. This is exactly the decomposition in the lower bound.
+If $N=1$, \eqref{eq:parameters} uses $\beta=\Theta(\eta r)$ and recovers the
+usual finite-action linear-bandit scaling. If $N$ is large, the information
+term $r/N$ and the exploration mass shrink together. The communication term
+does not vanish because a policy still waits one block for network-wide
+information. This is exactly the decomposition in the lower bound.
 
 \paragraph{Computational cost.}
-The algorithm retains the finite-action entropy update of \citet{qiu2026near}. It can require $O(K)$ local work and storage per block. Our result concerns communication and statistical regret, not oracle-efficient optimization over exponentially represented action sets. The spanner is computable in $O(Kr^3\log r)$ time \citep{bhaskara2023tight}.
+The algorithm retains the finite-action entropy update of
+\citet{qiu2026near}. It can require $O(K)$ local work and storage per block.
+Our result concerns communication and statistical regret, not oracle-efficient
+optimization over exponentially represented action sets. The spanner is
+computable in $O(Kr^3\log r)$ time \citep{bhaskara2023tight}.
+
+\section{Realized regret against adaptive losses}\label{sec:adaptive}
+
+Suppose that at each round the adversary may use all past observations and actions, but chooses the local loss vectors before the fresh independent action draws. The benchmark is the best fixed action evaluated on the realized loss sequence. In particular, the identity of the best comparator can depend on earlier action draws. An expectation bound for each action treated separately no longer controls this choice. The challenge is to protect all comparators at once while communicating only the spanner coordinates. An action-dependent correction can do this if every agent knows the same sampling covariance.
+
+\begin{theorem}\label{thm:adaptive}
+For $0<\delta<1$, put $h=\log(8K/\delta)$ and replace $\log K$ by $h$ in the learning rate of \eqref{eq:parameters}. With the two modifications below, at most $3r$ communicated reals per round per agent suffice for the following guarantee with probability at least $1-\delta$:
+\begin{multline*}
+ \max_{i,k}\sum_{t=1}^T
+ [\bar\ell_t(A_t(i))-\bar\ell_t(k)]
+ \le C\bigl(\sqrt{Dh}\\
+ {}+(B+r/N)h+\sqrt{T\log(2N/\delta)}+1\bigr).
+\end{multline*}
+Here $D=T(B+r/N)$ and $B$ is as in (7). As before we take $r\ge1$, $T\ge3$ and $K\ge2$.
+\end{theorem}
+
+\paragraph{Synchronize by rounding before gossip.}
+If $B>T$ the theorem is trivial. Otherwise round each accumulated spanner coordinate to the nearest multiple of $a=1/(T\sqrt{s})$ before starting gossip. The exact average of the rounded messages lies on the lattice of mesh $a/N$ in each coordinate. Increase the constant in (7) so the consensus error is strictly below $a/(2N)$ per coordinate. Indeed by \eqref{eq:message} the stacked input norm is at most $\sqrt{Ns}(BKT+a)$, so the required contraction is inverse polynomial in $K,N,T$. Rounding the gossip outputs to the nearest multiple of $a/N$ recovers the same average everywhere. By (6) the reconstructed loss $\widetilde Z_k$ differs from the exact unrounded pooled estimate $Z_k$ by at most $1/(2T)$. This uses the real-message model throughout gossip.
+
+\paragraph{Correct by leverage.}
+Start all agents alike. Since they receive identical updates, induction gives a common base policy $q$ and sampling policy $p$ within each block. For its covariance $M$ and length $b\le B$, put
+\[
+ v_k=a_k^\top M^{-1}a_k,\quad V_k=bv_k/N .
+\]
+Feed $Y_k=\widetilde Z_k-\eta V_k$ to the relevant parity instance. The bonus is computed locally from the policy used in that block. For one agent and a single round it has the form of the inverse-covariance bias in \citet[Algorithm 3]{zl}. Here the relevant variance proxy is multiplied by $b/N$. Summing $b$ rounds contributes $b$ while averaging $N$ conditionally independent actions divides the proxy by $N$. Synchronization is what lets all agents reconstruct the same correction without transmitting a separate bonus for each action.
+
+\begin{proof}
+Use a possibly shorter final block. Communication for that block and for the preceding block need not finish, as neither is used for another decision. Their updates can be defined for analysis.
+
+Write $L_k=\sum_{t\text{ in block}}\bar\ell_t(k)$ and $D_k=Z_k-L_k$. Unlike in \eqref{eq:Z}, $L_k$ need not be known at block start. Conditional on the past and current losses, the centered summands of $D_k$ are martingale differences when agents are revealed in order within each round. Each has absolute value at most $2s/(N\beta)$ and conditional variance at most $v_k/N^2$. With $\E_0$ denoting expectation given the past at block start, for $|\lambda|\le2\eta$,
+\[
+ \E_0 e^{\lambda D_k}\le e^{\lambda^2 V_k}.
+\]
+Indeed each scaled difference has magnitude at most $1/8$, so iterate $e^x\le1+x+x^2$ on this interval. Also $\eta^2 V_k\le\eta b/32$ by spanner exploration and $\sum_k q(k)V_k\le 4br/N$ by the covariance trace identity.
+
+For a comparator, $\E_0\exp(\eta(Y_k-L_k)-\eta/(2T))\le1$. For the learner put $x_k=\eta(\langle q,L\rangle-L_k)$. On each path $\sum_k q(k)x_k=0$ and $|2x_k|\le1/2$. Cauchy--Schwarz over the joint distribution of the block and an independent index of law $q$ gives
+\begin{align*}
+ &\E_0\sum_k q(k)e^{\eta(\langle q,L\rangle-Y_k)-\eta/(2T)}\\
+ &\quad\le \left(\E_0\sum_k q(k)e^{2x_k}\right)^{1/2}
+ \left(\sum_k q(k)e^{6\eta^2 V_k}\right)^{1/2}\\
+ &\quad\le \exp(C\eta^2(b^2+br/N)).
+\end{align*}
+The first factor uses pathwise centering and the second uses $e^u\le1+2u$ for $0\le u\le1$. This step avoids assuming independence between the block losses and the estimation noise.
+
+Multiply each conditional bound along one parity, then apply Markov's inequality. Except with probability $e^{-h}$ per bound, with sums over that parity we have
+\begin{align*}
+ \sum (Y_k-L_k)&\le h/\eta+1,\\
+ \sum\left(\eta\langle q,L\rangle+
+ \log\sum_j q(j)e^{-\eta Y_j}\right)
+ &\le C\eta^2 D+h+\eta .
+\end{align*}
+
+The logarithms telescope to the log final weight sum relative to its initial value, at least $-\log K-\eta\sum Y_k$ for every $k$. A union bound over both parities and all comparators thus controls the cumulative base-policy regret by $C(h/\eta+\eta D+1)$ except with probability $\delta/2$. The mixture in \eqref{eq:mixture} adds at most $2T(\alpha+\beta)$ by direct comparison with $q$. Finally the realized global loss of each agent minus its conditional mean is a martingale difference in an interval of length two. Conditional Hoeffding and a union bound add at most $\sqrt{2T\log(2N/\delta)}$ for all agents together with failure probability $\delta/2$. Substitution of the capped learning rate proves the theorem.
+\end{proof}
+
+\begin{corollary}[Communication independent of action count]\label{cor:compact}
+In Theorem~\ref{thm:adaptive} one may instead use
+\[
+ B=\left\lceil C\rho^{-1/2}\log(NT)\right\rceil.
+\]
+For any common compact action set of span dimension $r\ge1$ with linear losses bounded by one in absolute value, the same realized regret bound holds against its best fixed action with $h=r\log(1+2T)+\log(8/\delta)$.
+\end{corollary}
+
+\begin{proof}
+If $B>T$ or $r>NT$, the claimed bound follows from $2T$. Otherwise $\eta\ge c'/T$, by the definition of $D$ and the caps on $\eta$. Spanner exploration alone gives $|X_{i,t,k}|\le s/\beta=N/(32\eta)=O(NT)$ for every action by Cauchy--Schwarz in the inverse covariance norm. Thus the stacked input bound in the rounding argument can be replaced by $\sqrt{Ns}(C BNT+a)$. Since $s\le3NT$ and $a=1/(T\sqrt s)$, polynomial contraction in $NT$ suffices, independently of $K$. The proof uses the same uniform mixture as before but no longer needs it for the message bound.
+
+For a compact set $\Omega$, use the norm on its span with unit ball $\operatorname{conv}(\Omega\cup(-\Omega))$. Each admissible loss is one-Lipschitz in this norm. Choose a maximal $1/T$-separated subset of $\Omega$. Disjoint norm balls of radius $1/(2T)$ give cardinality at most $(1+2T)^r$ by volume comparison. The subset spans: otherwise a nonzero functional vanishing on it, normalized to dual norm one, would attain absolute value one on $\Omega$, contradicting the covering property.
+
+Run the finite algorithm on this net using the stated upper bound for $h$ (play the sole action directly for a singleton net). Every comparator is approximated to cumulative error at most one on every path, even when selected in hindsight. The communication remains at most $3r$ scalars per agent per round. Enumerating the net can take exponential time.
+\end{proof}
 
 \section{Discussion}
 
-The proof separates two roles that explicit exploration often conflates. Spanner exploration controls the exponential moment of the pooled estimator. A much smaller uniform floor controls the deterministic size of messages. Once these roles are separated, the exploration mass tracks collective information, not block length.
+The proof separates two roles that explicit exploration often conflates.
+Spanner exploration controls the exponential moment of the pooled estimator.
+A much smaller uniform floor controls the deterministic size of messages.
+Once these roles are separated, the exploration mass tracks collective
+information, not block length.
 
-This distinction is specific enough to close the open distributed linear-bandit gap, but the pooled log-moment lemma is more general. Whenever a bandit update aggregates independent structured estimators before applying an exponential potential, exploration should scale with the largest aggregation weight. For uniform averaging that weight is $1/N$. A natural extension is to nonuniform network objectives, where the variance involves squared weights while exponential stability involves their maximum. High-probability and adaptive first-order versions are also open.
+This distinction is specific enough to close the open distributed
+linear-bandit gap, but the pooled log-moment lemma is more general. Whenever a
+bandit update aggregates independent structured estimators before applying an
+exponential potential, exploration should scale with the largest aggregation
+weight. For uniform averaging that weight is $1/N$. A natural extension is to
+nonuniform network objectives, where the variance involves squared weights
+while exponential stability involves their maximum. Adapting the rate to the cumulative loss of the best action remains open here.
 
 \bibliography{references}
+
+\section*{Checklist}
+\begin{enumerate}
+\item For all models and algorithms presented, check if you include:
+\begin{enumerate}
+\item A clear description of the mathematical setting, assumptions,
+algorithm, and/or model. [Yes/No/Not Applicable]
+
+\textbf{Yes.} Section 2 defines the heterogeneous distributed linear-bandit
+model, network protocol, estimator, spanner, and block algorithm.
+
+\item An analysis of the properties and complexity (time, space, sample size)
+of any algorithm. [Yes/No/Not Applicable]
+
+\textbf{Yes.} Theorems~\ref{thm:main} and~\ref{thm:adaptive} give per-agent regret and communication complexity.
+The computational-cost paragraph states the local finite-action cost and
+spanner preprocessing cost.
+
+\item (Optional) Anonymized source code, with specification of all
+dependencies, including external libraries. [Yes/No/Not Applicable]
+
+\textbf{Not Applicable.} No claim depends on software or empirical output.
+\end{enumerate}
+
+\item For any theoretical claim, check if you include:
+\begin{enumerate}
+\item Statements of the full set of assumptions of all theoretical results.
+[Yes/No/Not Applicable]
+
+\textbf{Yes.} Section 2 states the model assumptions, and each result states
+its additional range, exploration, or measurability conditions.
+
+\item Complete proofs of all theoretical results. [Yes/No/Not Applicable]
+
+\textbf{Yes.} Core proofs appear in the main paper. The supplement gives the
+scalar moment details, weighted extension, consensus calculation, policy
+coupling, and full distributed regret proof.
+
+\item Clear explanations of any assumptions. [Yes/No/Not Applicable]
+
+\textbf{Yes.} Sections 2 and 6 explain the finite-action, oblivious-adversary,
+gossip-only, and local-computation scope.
+\end{enumerate}
+
+\item For all figures and tables that present empirical results, check if you
+include:
+\begin{enumerate}
+\item The code, data, and instructions needed to reproduce the main empirical
+results. [Yes/No/Not Applicable]
+
+\textbf{Not Applicable.} The paper is entirely theoretical. Table 1 only
+summarizes proved regret rates.
+
+\item All training details, including data splits and hyperparameters.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item A clear definition of the statistics and error bars.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item A description of the computing infrastructure used.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+\end{enumerate}
+
+\item If you are using existing assets or curating or releasing new assets,
+check if you include:
+\begin{enumerate}
+\item Citations of the creator if your work uses existing assets.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item License information of the assets, if applicable.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item New assets in the supplemental material or as a URL, if applicable.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item Information about consent from data providers or curators.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item Discussion of sensitive content, if applicable.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+\end{enumerate}
+
+\item If you used crowdsourcing or conducted research with human subjects,
+check if you include:
+\begin{enumerate}
+\item The full text of instructions given to participants and screenshots.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item Descriptions of potential participant risks, with links to
+Institutional Review Board approvals if applicable. [Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+
+\item The estimated hourly wage and total participant compensation.
+[Yes/No/Not Applicable]
+
+\textbf{Not Applicable.}
+\end{enumerate}
+\end{enumerate}
 
 \end{document}

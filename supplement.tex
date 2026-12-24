@@ -25,14 +25,15 @@
 \newcommand{\cF}{\mathcal F}
 \newcommand{\DeltaK}{\Delta_K}
 
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
 
 \twocolumn[
 \aistatstitle{Supplement: Pooled Exploration Closes the Distributed Linear-Bandit Gap}
 
-\aistatsauthor{}
+\aistatsauthor{Pahan Dewasurendra}
 
-\aistatsaddress{}
+\aistatsaddress{Johns Hopkins University}
 ]
 
 \section{A Conditional Exponential-Potential Lemma}
@@ -355,8 +356,7 @@ Multiply by $|\ell(A)|$.
 
 We use the accelerated averaging guarantee in
 \citet[Proposition 1]{ye2023multiconsensus}, in the normalization of
-\citet[Lemma 1]{qiu2026near}. If every agent initializes gossip with an
-$s$-vector $x_i$, their choice of $B$ and momentum gives
+\citet[Lemma 1]{qiu2026near}. Apply it to the positive semidefinite matrix $(I+W)/2$ with momentum tuned to that matrix. Since $|\lambda|\le 1-\rho$ for every eigenvalue of $W$ off consensus, the new gap is at least $\rho/2$. Thus a sufficiently large universal constant in the stated block length suffices. If every agent initializes gossip with an $s$-vector $x_i$, this gives
 \begin{equation}
  \max_i\|x_i^B-\bar x\|_2
  \le\frac{\|X^0-\bar X\|_F}{T^6K^6\sqrt N}
