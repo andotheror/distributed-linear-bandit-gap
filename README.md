@@ -1,6 +1,8 @@
 # Pooled Exploration Closes the Distributed Linear-Bandit Gap
 
-Can agents learning over a network coordinate exploration so that communication delays and limited bandit feedback do not multiply their costs? We study distributed adversarial linear bandits with heterogeneous agent losses. Pooling exploration across agents reduces the communication cost of learning. A synchronized variant controls realized regret for all agents with high probability and extends to compact action sets.
+How much exploration do agents need when learning from bandit feedback over a communication network?
+
+For distributed adversarial linear bandits with finitely many actions, a mini-batch EXP2 algorithm that stabilizes the pooled loss estimate separates the cost of network communication from the cost of learning the loss vector. The resulting regret bound matches the lower bound up to logarithmic factors, with at most three real numbers communicated per action-space dimension per agent and round. A synchronized variant controls realized regret for all agents simultaneously against nonanticipating adaptive losses. The analysis explains why independent agents can share the exploration needed for stability as well as the variance reduction from pooling observations.
 
 Keywords: distributed bandits, linear bandits, gossip, pooled exploration
 
